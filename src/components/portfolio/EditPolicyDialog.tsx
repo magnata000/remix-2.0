@@ -44,6 +44,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { setCommissionPayout } from "@/lib/financial/financeiro.functions";
 import { useTeam, isSeller } from "@/lib/team/teamStore";
+import { useRole } from "@/lib/auth/roleStore";
+import { createPolicyCommission } from "@/lib/financial/financeiro.functions";
 
 type Props = { open: boolean; onOpenChange: (v: boolean) => void; policy: Policy | null };
 
@@ -84,6 +86,8 @@ export function EditPolicyDialog({ open, onOpenChange, policy }: Props) {
   const { members: team } = useTeam();
   const sellers = useMemo(() => team.filter(isSeller), [team]);
   const setPayoutFn = useServerFn(setCommissionPayout);
+  const createCommissionFn = useServerFn(createPolicyCommission);
+  const { isAdmin } = useRole();
   const qc = useQueryClient();
   const [assigneeId, setAssigneeId] = useState("");
   const [repasseStr, setRepasseStr] = useState("");
@@ -238,7 +242,20 @@ export function EditPolicyDialog({ open, onOpenChange, policy }: Props) {
         consortiumType: branch === "Consórcio" ? consortiumType : undefined,
       });
       const repPct = Math.min(100, parsePercent(repasseStr));
-      if (assigneeId && repasseStr.trim() !== "" && commissionIds.length) {
+      const base = branch === "Saúde" ? liquidoNum || premiumNum : liquidoNum;
+      if (isAdmin && !commissionIds.length && commissionPct > 0 && base > 0) {
+        await createCommissionFn({
+          data: {
+            policyId: policy.id,
+            baseCalculo: base,
+            percentual: commissionPct,
+            modelo: "adiantamento",
+            parcelas: 1,
+            ...(assigneeId && repPct > 0 ? { repasseUserId: assigneeId, repassePct: repPct } : {}),
+          },
+        });
+        qc.invalidateQueries();
+      } else if (isAdmin && assigneeId && repasseStr.trim() !== "" && commissionIds.length) {
         for (const cid of commissionIds) {
           await setPayoutFn({ data: { commissionId: cid, userId: assigneeId, pct: repPct } });
         }
@@ -499,7 +516,7 @@ export function EditPolicyDialog({ open, onOpenChange, policy }: Props) {
                 value={repasseStr}
                 onChange={(e) => setRepasseStr(maskPercentInput(e.target.value))}
                 placeholder="0"
-                disabled={!commissionIds.length}
+                disabled={!isAdmin || (!commissionIds.length && commissionPct <= 0)}
                 className="mt-1.5 rounded-xl bg-muted border-0"
               />
             </div>
@@ -512,11 +529,19 @@ export function EditPolicyDialog({ open, onOpenChange, policy }: Props) {
               />
             </div>
           </div>
-          {!commissionIds.length && (
+          {!isAdmin ? (
             <p className="text-xs text-muted-foreground -mt-3">
-              Esta apólice não tem comissão no Financeiro; o repasse não pode ser definido.
+              Apenas administradores podem definir o repasse do vendedor.
             </p>
-          )}
+          ) : !commissionIds.length && commissionPct <= 0 ? (
+            <p className="text-xs text-muted-foreground -mt-3">
+              Informe a Comissão (%) da apólice para habilitar o repasse do vendedor.
+            </p>
+          ) : !commissionIds.length ? (
+            <p className="text-xs text-muted-foreground -mt-3">
+              Ao salvar, a comissão e o repasse serão lançados no Financeiro.
+            </p>
+          ) : null}
 
           {branch === "Saúde" && (
             <div>
