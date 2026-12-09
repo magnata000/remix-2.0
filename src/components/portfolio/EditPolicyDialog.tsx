@@ -22,6 +22,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { CalendarIcon } from "lucide-react";
 import { cn, parseMoneyInput, formatBRLDecimal } from "@/lib/utils";
 import { annivToISO, isoToDdmm } from "@/lib/portfolio/healthAnniversary";
+import { netPremiumError, policyCommissionPreview } from "@/lib/portfolio/policyPremium";
 
 import {
   formatBRL,
@@ -61,6 +62,7 @@ export function EditPolicyDialog({ open, onOpenChange, policy }: Props) {
   const [branch, setBranch] = useState<Branch>("Auto");
   const [insurer, setInsurer] = useState<Insurer>("Porto Seguro");
   const [premium, setPremium] = useState("");
+  const [premioLiquido, setPremioLiquido] = useState("");
   const [startDate, setStartDate] = useState<Date | undefined>(undefined);
   const [endDate, setEndDate] = useState<Date | undefined>(undefined);
   const [status, setStatus] = useState<PolicyStatus>("ativa");
@@ -120,6 +122,7 @@ export function EditPolicyDialog({ open, onOpenChange, policy }: Props) {
       setBranch(policy.branch);
       setInsurer(policy.insurer);
       setPremium(formatBRLDecimal(policy.premium));
+      setPremioLiquido(policy.premioLiquido != null ? formatBRLDecimal(policy.premioLiquido) : "");
       setStartDate(policy.startDate ? parseDue(policy.startDate) : undefined);
       setEndDate(policy.endDate ? parseDue(policy.endDate) : undefined);
       setStatus(policy.status);
@@ -163,10 +166,11 @@ export function EditPolicyDialog({ open, onOpenChange, policy }: Props) {
 
 
   const premiumNum = useMemo(() => parseMoneyInput(premium), [premium]);
+  const liquidoNum = useMemo(() => parseMoneyInput(premioLiquido), [premioLiquido]);
   const commissionPct = useMemo(() => parsePercent(commissionStr), [commissionStr]);
   const commissionValue = useMemo(
-    () => (premiumNum * commissionPct) / 100,
-    [premiumNum, commissionPct],
+    () => policyCommissionPreview(branch, premiumNum, liquidoNum, commissionPct),
+    [branch, premiumNum, liquidoNum, commissionPct],
   );
 
   const endDateRequired = !(branch === "Saúde" && status !== "cancelada");
@@ -174,12 +178,14 @@ export function EditPolicyDialog({ open, onOpenChange, policy }: Props) {
   const errors = useMemo(() => {
     const e: Record<string, string> = {};
     if (premiumNum <= 0) e.premium = "Prêmio deve ser maior que zero";
+    const liquidError = netPremiumError(branch, premiumNum, liquidoNum);
+    if (liquidError) e.premioLiquido = liquidError;
     if (!startDate) e.startDate = "Selecione a data de início";
     if (endDateRequired && !endDate) e.endDate = "Selecione a data de fim";
     if (endDateRequired && startDate && endDate && endDate <= startDate)
       e.endDate = "Fim deve ser após início";
     return e;
-  }, [premiumNum, startDate, endDate, endDateRequired]);
+  }, [branch, premiumNum, liquidoNum, startDate, endDate, endDateRequired]);
 
   const valid = Object.keys(errors).length === 0;
 
@@ -211,6 +217,7 @@ export function EditPolicyDialog({ open, onOpenChange, policy }: Props) {
         branch,
         insurer,
         premium: premiumNum,
+        premioLiquido: liquidoNum,
         startDate: localYmd(startDate),
         endDate: endDate ? localYmd(endDate) : "",
         status,
@@ -322,6 +329,26 @@ export function EditPolicyDialog({ open, onOpenChange, policy }: Props) {
               />
               {showErr("premium") && (
                 <p className="text-xs text-destructive mt-1">{errors.premium}</p>
+              )}
+            </div>
+            <div>
+              <Label htmlFor="edit-policy-net-premium" className="text-xs text-muted-foreground">
+                {branch === "Saúde" ? "Prêmio Líquido" : "Prêmio Líquido *"}
+              </Label>
+              <Input
+                id="edit-policy-net-premium"
+                inputMode="decimal"
+                value={premioLiquido}
+                onChange={(e) => setPremioLiquido(e.target.value.replace(/[^\d.,]/g, ""))}
+                onBlur={() => {
+                  if (liquidoNum > 0) setPremioLiquido(formatBRLDecimal(liquidoNum));
+                }}
+                onFocus={() => setPremioLiquido(liquidoNum ? String(liquidoNum).replace(".", ",") : "")}
+                placeholder="R$ 0,00"
+                className="mt-1.5 rounded-xl bg-muted border-0"
+              />
+              {showErr("premioLiquido") && (
+                <p className="text-xs text-destructive mt-1">{errors.premioLiquido}</p>
               )}
             </div>
             <div>
