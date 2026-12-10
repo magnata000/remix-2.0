@@ -11,8 +11,10 @@ export const Route = createFileRoute("/api/public/hooks/tasks-cron")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const token = request.headers.get("authorization")?.replace("Bearer ", "");
-        if (!token) return Response.json({ error: "Unauthorized" }, { status: 401 });
+        const { isValidCronAuth } = await import("@/lib/security/cronAuth.server");
+        if (!isValidCronAuth(request.headers.get("authorization"), process.env.CRON_SECRET)) {
+          return Response.json({ error: "Unauthorized" }, { status: 401 });
+        }
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 

@@ -1,8 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const InputSchema = z.object({
-  fileBase64: z.string().min(1),
+  // ~10 MB de PDF em base64; evita gastar IA com arquivos gigantes.
+  fileBase64: z.string().min(1).max(14_000_000),
   mimeType: z.string().default("application/pdf"),
   fileName: z.string().optional(),
 });
@@ -63,6 +65,7 @@ Regras:
 - warnings: liste ambiguidades ou campos suspeitos.`;
 
 export const extractPolicyFromPdf = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => InputSchema.parse(data))
   .handler(async ({ data }): Promise<PolicyExtractionResult> => {
     const apiKey = process.env.LOVABLE_API_KEY;

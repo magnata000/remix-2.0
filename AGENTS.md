@@ -8,3 +8,5 @@
 - User deletion goes through the delete_team_member RPC (reassigns ownership to the deleting admin in one transaction), then the auth account is deleted server-side.
 - Vários papéis por usuário: linhas em user_roles, vale o mais amplo; team_members.role_label é só o papel principal derivado.
 - Policy edit net-premium validation and commission previews use the browser-safe policyPremium helpers; previews never write financial ledgers, keeping this UI change isolated.
+
+- Public cron/webhook routes must verify a shared secret (CRON_SECRET via isValidCronAuth, constant-time, fail-closed); AI/server functions always use requireSupabaseAuth — prevents anonymous privileged calls.
