@@ -22,6 +22,7 @@ import {
   Menu,
   Zap,
   Sparkles,
+  BrainCircuit,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,6 +41,7 @@ export type ModuleKey =
   | "kanban"
   | "multicalc"
   | "financial"
+  | "memory"
   | "settings";
 
 const allModules: { key: ModuleKey; label: string; icon: typeof LayoutDashboard }[] = [
@@ -49,6 +51,7 @@ const allModules: { key: ModuleKey; label: string; icon: typeof LayoutDashboard 
   { key: "kanban", label: "Kanban", icon: KanbanSquare },
   { key: "multicalc", label: "Multicálculo", icon: Calculator },
   { key: "financial", label: "Financeiro", icon: Wallet },
+  { key: "memory", label: "Memória", icon: BrainCircuit },
   { key: "settings", label: "Configurações", icon: Settings },
 ];
 
@@ -97,14 +100,16 @@ export function TopBar({
           onChange(m.key);
           onClick?.();
         }}
-        className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition ${
+        title={m.label}
+        className={`flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium transition ${
           isActive
             ? "bg-foreground text-background"
             : "text-muted-foreground hover:bg-muted hover:text-foreground"
         }`}
       >
         <Icon className="h-4 w-4" />
-        <span>{m.label}</span>
+        {/* Só ícones em telas médias, para o menu caber. */}
+        <span className="sr-only xl:not-sr-only">{m.label}</span>
       </button>
     );
   };
@@ -129,7 +134,7 @@ export function TopBar({
 
         {/* Right actions */}
         <div className="ml-auto flex items-center gap-2">
-          <div className="hidden md:flex items-center relative">
+          <div className="hidden md:flex xl:hidden min-[1500px]:flex items-center relative">
             <Search className="absolute left-3 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Buscar..."
@@ -146,7 +151,7 @@ export function TopBar({
                       {initials}
                     </AvatarFallback>
                   </Avatar>
-                  <div className="hidden xl:block text-left">
+                  <div className="hidden 2xl:block text-left">
                     <p className="text-sm font-semibold leading-tight">{displayName}</p>
                     <p className="text-xs text-muted-foreground leading-tight">{email}</p>
                   </div>

@@ -9,10 +9,11 @@ const MODULE_PAGES: Record<ModuleKey, PageKey[]> = {
   kanban: ["kanban_pipeline", "kanban_tarefas"],
   multicalc: ["kanban_pipeline"],
   financial: ["financeiro_comissoes", "financeiro_despesas", "financeiro_relatorios"],
+  memory: ["memoria"],
   settings: ["configuracoes"],
 };
 
-const ORDER: ModuleKey[] = ["daily", "dashboard", "policies", "kanban", "multicalc", "financial", "settings"];
+const ORDER: ModuleKey[] = ["daily", "dashboard", "policies", "kanban", "multicalc", "financial", "memory", "settings"];
 
 export function canAccessModule(pages: PageKey[], key: ModuleKey): boolean {
   return MODULE_PAGES[key].some((p) => pages.includes(p));

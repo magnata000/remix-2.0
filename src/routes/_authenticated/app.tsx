@@ -8,6 +8,7 @@ import { KanbanModule } from "@/components/modules/KanbanModule";
 import { MulticalcModule } from "@/components/modules/MulticalcModule";
 import { FinancialModule } from "@/components/modules/FinancialModule";
 import { SettingsModule } from "@/components/modules/SettingsModule";
+import { MemoryModule } from "@/components/modules/MemoryModule";
 import { PipelineStoreProvider } from "@/lib/pipeline/opportunityStore";
 import { QuoteStoreProvider } from "@/lib/multicalc/quoteStore";
 import { TaskStoreProvider } from "@/lib/tasks/taskStore";
@@ -133,6 +134,7 @@ function AppModules() {
                                         <MulticalcModule />
                                       )}
                                       {active === "financial" && <FinancialModule />}
+                                      {active === "memory" && <MemoryModule />}
                                       {active === "settings" && <SettingsModule />}
                                     </main>
                                   </div>

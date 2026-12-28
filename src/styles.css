@@ -69,6 +69,15 @@
   --color-success-foreground: var(--success-foreground);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
+  --color-memory-space: var(--memory-space);
+  --color-memory-space-glow: var(--memory-space-glow);
+  --color-memory-space-foreground: var(--memory-space-foreground);
+  --color-memory-line: var(--memory-line);
+  --color-memory-hub: var(--memory-hub);
+  --color-memory-passo: var(--memory-passo);
+  --color-memory-manual: var(--memory-manual);
+  --color-memory-processo: var(--memory-processo);
+  --color-memory-nota: var(--memory-nota);
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -129,6 +138,17 @@
   --branch-5: oklch(0.5 0.07 60); /* marrom */
   --branch-6: oklch(0.55 0.1 260); /* índigo */
   --branch-other: oklch(0.75 0.01 260); /* cinza "Outros" */
+
+  /* Memória: a rede neural vive num "espaço" escuro em qualquer tema */
+  --memory-space: oklch(0.17 0.04 272);
+  --memory-space-glow: oklch(0.3 0.09 285);
+  --memory-space-foreground: oklch(0.96 0.01 250);
+  --memory-line: oklch(0.74 0.09 255);
+  --memory-hub: oklch(0.92 0.05 225);
+  --memory-passo: oklch(0.76 0.17 162);
+  --memory-manual: oklch(0.72 0.15 238);
+  --memory-processo: oklch(0.7 0.2 325);
+  --memory-nota: oklch(0.81 0.16 72);
 
   --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.18 0.015 260);

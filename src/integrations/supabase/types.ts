@@ -7,11 +7,6 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "14.15"
-  }
   public: {
     Tables: {
       access_requests: {
@@ -916,6 +911,101 @@ export type Database = {
           notes?: string | null
           received_at?: string
           source?: string
+        }
+        Relationships: []
+      }
+      memory_attachments: {
+        Row: {
+          created_at: string
+          id: string
+          mime: string
+          name: string
+          record_id: string
+          size_kb: number
+          step_id: string | null
+          storage_path: string
+          uploaded_by: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          mime?: string
+          name: string
+          record_id: string
+          size_kb?: number
+          step_id?: string | null
+          storage_path: string
+          uploaded_by?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mime?: string
+          name?: string
+          record_id?: string
+          size_kb?: number
+          step_id?: string | null
+          storage_path?: string
+          uploaded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "memory_attachments_record_id_fkey"
+            columns: ["record_id"]
+            isOneToOne: false
+            referencedRelation: "memory_records"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      memory_records: {
+        Row: {
+          audience: string
+          category: string
+          content: Json
+          created_at: string
+          created_by: string
+          id: string
+          kind: string
+          linked_ids: string[]
+          recipient_ids: string[]
+          summary: string
+          tags: string[]
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          audience?: string
+          category?: string
+          content?: Json
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind: string
+          linked_ids?: string[]
+          recipient_ids?: string[]
+          summary?: string
+          tags?: string[]
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          audience?: string
+          category?: string
+          content?: Json
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind?: string
+          linked_ids?: string[]
+          recipient_ids?: string[]
+          summary?: string
+          tags?: string[]
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }
@@ -2005,11 +2095,13 @@ export type Database = {
         Args: { _policy_id: string; _user_id: string }
         Returns: boolean
       }
+      can_edit_memory: { Args: { _record: string }; Returns: boolean }
       can_view_all: { Args: { _user_id: string }; Returns: boolean }
       can_view_all_opportunities: {
         Args: { _user_id: string }
         Returns: boolean
       }
+      can_view_memory: { Args: { _record: string }; Returns: boolean }
       cancel_policy: {
         Args: {
           _categoria: string
@@ -2045,6 +2137,7 @@ export type Database = {
         Args: { _branch_id?: string; _month: number; _year: number }
         Returns: Json
       }
+      has_memory_access: { Args: never; Returns: boolean }
       has_page_access: {
         Args: {
           _page: Database["public"]["Enums"]["page_key"]
@@ -2251,6 +2344,7 @@ export type Database = {
         | "configuracoes"
         | "dashboard"
         | "daily"
+        | "memoria"
       payment_model:
         | "adiantamento"
         | "parcelado"
@@ -2532,6 +2626,7 @@ export const Constants = {
         "configuracoes",
         "dashboard",
         "daily",
+        "memoria",
       ],
       payment_model: [
         "adiantamento",
@@ -2576,3 +2671,4 @@ export const Constants = {
     },
   },
 } as const
+

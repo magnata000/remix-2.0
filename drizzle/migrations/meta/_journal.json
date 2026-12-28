@@ -190,6 +190,20 @@
       "when": 1795532915786,
       "tag": "0026_sync_insurer_enum",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1798477960179,
+      "tag": "0027_memory_knowledge_base",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1798478062855,
+      "tag": "0028_memory_visible_to_all_with_page",
+      "breakpoints": true
     }
   ]
 }

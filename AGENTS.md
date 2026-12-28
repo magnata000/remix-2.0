@@ -10,3 +10,4 @@
 - Policy edit net-premium validation and commission previews use the browser-safe policyPremium helpers; previews never write financial ledgers, keeping this UI change isolated.
 
 - Public cron/webhook routes must verify a shared secret (CRON_SECRET via isValidCronAuth, constant-time, fail-closed); AI/server functions always use requireSupabaseAuth — prevents anonymous privileged calls.
+- Memória (src/lib/memory): RLS via has_memory_access/can_edit_memory decides access; the 3D network is a plain canvas fed by the pure buildGraph (no 3D library). Compare new page_key values as text inside migrations — all pending ones share one transaction.

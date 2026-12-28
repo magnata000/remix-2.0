@@ -15,6 +15,7 @@ export const PAGE_KEYS: PageKey[] = [
   "financeiro_comissoes",
   "financeiro_despesas",
   "financeiro_relatorios",
+  "memoria",
   "configuracoes",
 ];
 
@@ -27,6 +28,7 @@ export const PAGE_LABELS: Record<PageKey, string> = {
   financeiro_comissoes: "Financeiro · Comissões",
   financeiro_despesas: "Financeiro · Despesas",
   financeiro_relatorios: "Financeiro · Relatórios",
+  memoria: "Memória",
   configuracoes: "Configurações",
 };
 
@@ -52,8 +54,8 @@ export const PAYMENT_MODEL_NAMES: Record<PaymentModel, string> = {
 /** Sugestão inicial de permissões por rótulo; o Admin ajusta usuário a usuário. */
 export function defaultPermissions(label: RoleLabel): PageKey[] {
   if (label === "admin") return [...PAGE_KEYS];
-  if (label === "pos_venda") return ["daily", "carteira", "kanban_pipeline", "kanban_tarefas"];
-  return ["carteira", "kanban_pipeline", "kanban_tarefas"];
+  if (label === "pos_venda") return ["daily", "carteira", "kanban_pipeline", "kanban_tarefas", "memoria"];
+  return ["carteira", "kanban_pipeline", "kanban_tarefas", "memoria"];
 }
 
 /** Ponte com o papel técnico usado pelas regras de visibilidade de dados. */

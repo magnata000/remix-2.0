@@ -90,7 +90,7 @@ export const ensureProfile = createServerFn({ method: "POST" })
 
     const [{ data: roles }, { data: perms }] = await Promise.all([
       db.from("user_roles").select("role").eq("user_id", userId),
-      db.from("user_permissions").select("page_key").eq("user_id", userId).eq("can_access", true),
+      db.from("user_permissions").select("page_key, can_access").eq("user_id", userId),
     ]);
     const list = (roles ?? []).map((r) => r.role as AppRole);
     const appRole: AppRole = list.includes("admin")
@@ -98,6 +98,18 @@ export const ensureProfile = createServerFn({ method: "POST" })
       : list.includes("pos_venda")
         ? "pos_venda"
         : "vendedor";
+
+    const pages = (perms ?? []).filter((p) => p.can_access).map((p) => p.page_key);
+    // Memória é consulta de toda a equipe: cada membro a recebe uma vez; se desmarcada, continua desmarcada.
+    if (!(perms ?? []).some((p) => p.page_key === "memoria")) {
+      const { error } = await db
+        .from("user_permissions")
+        .upsert(
+          { user_id: userId, page_key: "memoria", can_access: true },
+          { onConflict: "user_id,page_key", ignoreDuplicates: true },
+        );
+      if (!error) pages.push("memoria");
+    }
 
     return {
       id: member.id,
@@ -108,7 +120,7 @@ export const ensureProfile = createServerFn({ method: "POST" })
       isAdmin: appRole === "admin",
       canViewAll: appRole === "admin" || appRole === "pos_venda",
       accessStatus: "ok",
-      pages: (perms ?? []).map((p) => p.page_key),
+      pages,
       canViewAllOpportunities:
         appRole !== "vendedor" || member.can_view_all_opportunities,
     };
