@@ -6,3 +6,4 @@
 - [x] Anexos (fotos e documentos) e colagem de prints
 - [x] Registros de exemplo neste rascunho
 - [x] Verificado na tela e com testes
+- [x] Unir Passo a passo e Processo em Processos, preservando registros existentes e detalhes opcionais; testes e tela verificados

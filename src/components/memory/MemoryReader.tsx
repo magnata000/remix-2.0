@@ -46,7 +46,7 @@ export function MemoryReader({
   const blocks = record.kind === "manual" ? (c.sections ?? []) : (c.steps ?? []);
   const showsBlocks = record.kind !== "nota";
   const inBlock = new Set(
-    record.kind === "passo_a_passo" || record.kind === "processo" ? blocks.map((b) => b.id) : [],
+    record.kind === "processo" ? blocks.map((b) => b.id) : [],
   );
   const loose = record.attachments.filter((a) => !a.stepId || !inBlock.has(a.stepId));
   const connected = records.filter(

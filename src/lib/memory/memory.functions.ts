@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Json } from "@/integrations/supabase/types";
-import { MEMORY_BUCKET, type MemoryContent, type MemoryRecord } from "./types";
+import { MEMORY_BUCKET, normalizeMemoryKind, type MemoryContent, type MemoryRecord } from "./types";
 
 // Todas as operações usam o cliente do próprio usuário: a RLS decide quem vê, edita e exclui.
 
@@ -14,7 +14,7 @@ const block = z.object({
 
 const recordInput = z.object({
   id: z.string().uuid().optional(),
-  kind: z.enum(["passo_a_passo", "manual", "processo", "nota"]),
+  kind: z.enum(["passo_a_passo", "manual", "processo", "nota"]).transform(normalizeMemoryKind),
   title: z.string().trim().min(1, "Informe o título").max(200),
   summary: z.string().trim().max(600),
   category: z.string().trim().min(1, "Informe a categoria").max(60),
@@ -69,7 +69,7 @@ export const listMemory = createServerFn({ method: "GET" })
     const [records, attachments] = await Promise.all([readRecords(), readAttachments()]);
     return records.map((r) => ({
       id: r.id,
-      kind: r.kind as MemoryRecord["kind"],
+      kind: normalizeMemoryKind(r.kind as MemoryRecord["kind"] | "passo_a_passo"),
       title: r.title,
       summary: r.summary,
       category: r.category,

@@ -51,7 +51,7 @@ export function MemoryEditor({
   onSaved: (id: string) => void;
 }) {
   const { saveRecord } = useMemoryMutations();
-  const [kind, setKind] = useState<MemoryKind>(record?.kind ?? "passo_a_passo");
+  const [kind, setKind] = useState<MemoryKind>(record?.kind ?? "processo");
   const [title, setTitle] = useState(record?.title ?? "");
   const [summary, setSummary] = useState(record?.summary ?? "");
   const [category, setCategory] = useState(record?.category ?? "");
@@ -139,7 +139,7 @@ export function MemoryEditor({
       ),
   ];
 
-  const usesSteps = kind === "passo_a_passo" || kind === "processo";
+  const usesSteps = kind === "processo";
   const usedStepIds = new Set(usesSteps ? steps.map((s) => s.id) : []);
 
   const blockList = (
@@ -235,9 +235,7 @@ export function MemoryEditor({
           existing.some((a) => a.stepId === b.id),
       );
     const content =
-      kind === "passo_a_passo"
-        ? { steps: filled(steps) }
-        : kind === "manual"
+      kind === "manual"
           ? { sections: filled(sections) }
           : kind === "processo"
             ? { objective, owner, notes, steps: filled(steps) }
@@ -281,7 +279,7 @@ export function MemoryEditor({
         </DialogHeader>
         <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-4">
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Estilo do registro">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Estilo do registro">
               {KIND_ORDER.map((k) => {
                 const { icon: Icon, label, hint, soft } = KINDS[k];
                 return (
@@ -341,23 +339,23 @@ export function MemoryEditor({
             {kind === "processo" && (
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <Label htmlFor="mem-objective" className="text-xs text-muted-foreground">Objetivo</Label>
+                  <Label htmlFor="mem-objective" className="text-xs text-muted-foreground">Objetivo (opcional)</Label>
                   <Textarea id="mem-objective" rows={2} value={objective} onChange={(e) => setObjective(e.target.value)} className={field} />
                 </div>
                 <div>
-                  <Label htmlFor="mem-owner" className="text-xs text-muted-foreground">Área ou função responsável</Label>
+                  <Label htmlFor="mem-owner" className="text-xs text-muted-foreground">Área ou função responsável (opcional)</Label>
                   <Input id="mem-owner" value={owner} onChange={(e) => setOwner(e.target.value)} placeholder="Ex.: Pós-venda" maxLength={200} className={field} />
                 </div>
               </div>
             )}
-            {usesSteps && blockList(steps, setSteps, "Passo")}
-            {kind === "manual" && blockList(sections, setSections, "Seção")}
             {kind === "processo" && (
               <div>
-                <Label htmlFor="mem-notes" className="text-xs text-muted-foreground">Observações e pontos de atenção</Label>
+                <Label htmlFor="mem-notes" className="text-xs text-muted-foreground">Observações e pontos de atenção (opcional)</Label>
                 <Textarea id="mem-notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} className={field} />
               </div>
             )}
+            {usesSteps && blockList(steps, setSteps, "Passo")}
+            {kind === "manual" && blockList(sections, setSections, "Seção")}
             {kind === "nota" && (
               <div>
                 <Label htmlFor="mem-body" className="text-xs text-muted-foreground">Conteúdo</Label>

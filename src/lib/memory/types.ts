@@ -1,13 +1,18 @@
 export const MEMORY_BUCKET = "memory-attachments";
 export const MAX_FILE_MB = 20;
 
-export type MemoryKind = "passo_a_passo" | "manual" | "processo" | "nota";
+export type MemoryKind = "manual" | "processo" | "nota";
+
+/** Registros antigos continuam legíveis sem alterar seu conteúdo ou anexos. */
+export function normalizeMemoryKind(kind: MemoryKind | "passo_a_passo"): MemoryKind {
+  return kind === "passo_a_passo" ? "processo" : kind;
+}
 
 /** Passo de um passo a passo / processo, ou seção de um manual. */
 export type MemoryBlock = { id: string; title: string; text: string };
 
 export type MemoryContent = {
-  /** Passo a passo e Processo. */
+  /** Processos. */
   steps?: MemoryBlock[];
   /** Manual / Instruções. */
   sections?: MemoryBlock[];
