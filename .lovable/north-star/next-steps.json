@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "run_id": "01a2c317-d71a-70ca-8a1a-30d106a224f0",
+  "refreshed_at": "2026-12-29T18:39:45.813160094Z",
+  "nudged_at": "2026-12-29T17:54:49.419Z",
+  "title": "Próximos passos para manter os clientes segurados",
+  "period": "22 a 29 de dezembro de 2026",
+  "window": {
+    "from": "2026-12-22",
+    "to": "2026-12-29",
+    "visits": 28
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "show-lapsed-policies-in-daily",
+      "lane": "polish",
+      "title": "Mostrar no Diário as apólices vencidas há até 15 dias",
+      "status": "open",
+      "problem": "Apólices vencidas somem do Diário quando ainda dá para renová-las",
+      "cause": "A lista \"Apólices vencendo em 30 dias\" tira a apólice no dia seguinte ao vencimento, mas ela fica \"Vencida\" por mais 15 dias antes de virar não renovada.",
+      "kind": "change",
+      "source": "code",
+      "target": {
+        "metric": "Apólices emitidas ou renovadas a cada mês",
+        "window_days": 30
+      },
+      "cta": "Mostrar apólices vencidas",
+      "change": "Inclua na lista do Diário as apólices \"Vencida\", em destaque, para a equipe renová-las a tempo.",
+      "message": "Quero que a lista \"Apólices vencendo em 30 dias\" do Diário também mostre as apólices com status \"Vencida\" (até 15 dias depois do vencimento), em destaque e no topo, porque hoje elas somem da lista no dia seguinte ao vencimento, quando ainda dá para renovar. Passo show-lapsed-policies-in-daily de .lovable/north-star/next-steps.json.",
+      "context": "Lido no código: a seção de renovações do Diário (RenewalsSection / useUpcomingRenewals em src/components/modules/DailyModule.tsx) só aceita status ativa ou a_vencer e de 0 a 30 dias até o fim da vigência. A rotina diária refresh_policy_statuses (drizzle/migrations/0015) mantém a apólice como vencida até o fim da vigência + 15 dias e só então a marca como nao_renovada; Saúde nunca vence. Ou seja, nos 15 dias em que a renovação ainda é possível a apólice não aparece no Diário. Mostrar dias de atraso (ex.: \"vencida há 3d\"). Os dados de apólices não puderam ser lidos nesta revisão, então a métrica não tem valor de partida."
+    },
+    {
+      "id": "renew-from-daily-list",
+      "lane": "polish",
+      "title": "Renovar direto da lista de vencimentos do Diário",
+      "status": "open",
+      "problem": "Do Diário, a equipe não chega direto à apólice que precisa renovar",
+      "cause": "As linhas de \"Apólices vencendo em 30 dias\" não abrem nada e \"Ver carteira\" leva à lista inteira, sem filtro: é preciso procurar a apólice de novo.",
+      "kind": "change",
+      "source": "code",
+      "target": {
+        "metric": "Apólices emitidas ou renovadas a cada mês",
+        "window_days": 30
+      },
+      "cta": "Renovar a partir do Diário",
+      "change": "Faça cada linha abrir \"Renovar apólice\" já preenchida, para renovar sem sair do Diário.",
+      "message": "Quero que cada apólice da lista \"Apólices vencendo em 30 dias\" no Diário abra a tela \"Renovar apólice\" já preenchida (ou os detalhes da apólice com o botão Renovar), porque hoje as linhas não abrem nada e \"Ver carteira\" leva à lista inteira sem filtro. Passo renew-from-daily-list de .lovable/north-star/next-steps.json.",
+      "context": "Lido no código: em src/components/modules/DailyModule.tsx as linhas da seção de renovações são <li> sem clique; o botão \"Ver carteira\" chama nav.goTo(\"policies\") sem filtro. A renovação completa já existe em NewPolicyDialog com sourcePolicy (usada em PoliciesTab e PolicyDetailDrawer); reaproveitá-la. RenewPolicyDialog.tsx não é usado em lugar nenhum. Manter a regra de que Saúde não tem renovação."
+    },
+    {
+      "id": "renewal-reminders-whatsapp",
+      "lane": "polish",
+      "title": "Lembrar os clientes da renovação pelo WhatsApp Business",
+      "status": "open",
+      "problem": "Clientes com apólice perto de vencer não recebem aviso pelo app",
+      "cause": "O app mostra à equipe quem vai vencer, mas não envia nada ao cliente: o contato de renovação depende de alguém lembrar de escrever, um por um.",
+      "kind": "feature",
+      "source": "connector-picks",
+      "connector": "whatsapp",
+      "target": {
+        "metric": "Apólices emitidas ou renovadas a cada mês",
+        "window_days": 60
+      },
+      "cta": "Conectar o WhatsApp",
+      "change": "Conecte o WhatsApp Business e envie um lembrete a quem vence em 30 dias, com as respostas no app.",
+      "message": "Conecte o WhatsApp Business para enviar lembretes de renovação aos clientes e receber as respostas deles no app. Quero começar pelas apólices que vencem nos próximos 30 dias, com um botão para enviar o lembrete a partir da apólice. Me pergunte o texto da mensagem e quantos dias antes do vencimento enviar. Passo renewal-reminders-whatsapp de .lovable/north-star/next-steps.json.",
+      "context": "Lido no código: o app avisa só a equipe (lista do Diário e painel de renovações); não há envio ao cliente por nenhum canal. Conector escolhido para a meta: whatsapp (WhatsApp Business), ainda não conectado. Registrar cada lembrete enviado no histórico do cliente, para a equipe ver quem já foi avisado."
+    },
+    {
+      "id": "check-app-for-bugs",
+      "lane": "launch",
+      "title": "Fazer uma verificação de bugs no app",
+      "status": "open",
+      "problem": "O app ainda não passou por uma verificação de bugs",
+      "cause": "Nenhuma verificação foi feita até hoje. Ela percorre o app e lista o que está quebrado, para você escolher o que corrigir.",
+      "kind": "change",
+      "source": "qa-review",
+      "cta": "Verificar bugs",
+      "change": "Rode a verificação de bugs em todo o app e receba a lista do que está quebrado, para escolher.",
+      "message": "Quero fazer uma verificação de bugs em todo o app e ver a lista do que encontrar, para eu escolher o que corrigir. Passo check-app-for-bugs de .lovable/north-star/next-steps.json.",
+      "context": "A revisão de QA nunca rodou e está pendente; o projeto tem 333 arquivos, guarda dados e exige login. A skill check-for-bugs faz o trabalho. Não há erros abertos no monitoramento nem erros de navegador nos últimos 7 dias."
+    }
+  ]
+}
